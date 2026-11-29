@@ -1,11 +1,11 @@
 import { useHashRoute } from './lib/router';
 import { useData } from './data/store';
-import { AppShell, Crumb } from './components/layout/AppShell';
+import { AppShell, Crumb } from './shell/AppShell';
 import { TripsHome } from './modules/trips/TripsHome';
 import { TripDetails } from './modules/trips/TripDetails';
 import { Customers } from './modules/customers/Customers';
 import { Bookings } from './modules/bookings/Bookings';
-import { DesignSystem } from './pages/DesignSystem';
+import { DesignSystem } from './design-system/DesignSystem';
 import { SECTIONS } from './modules/trips/Settings';
 export default function App() {
   const [route, go] = useHashRoute(); const { data, reset } = useData();
@@ -17,5 +17,5 @@ export default function App() {
   else if (seg[0] === 'bookings') { crumbs.push({ label: 'الحجوزات والمدفوعات' }); body = <Bookings />; }
   else if (seg[0] === 'design-system') { crumbs.push({ label: 'نظام التصميم' }); body = <DesignSystem />; }
   else { crumbs.push({ label: 'الرحلات' }); body = <TripsHome key={route} go={go} query={params.get('q') ?? ''} openNew={(params.get('new') as '1' | 'trial') ?? ''} />; }
-  return <AppShell route={'/' + (seg[0] ?? 'trips')} go={go} crumbs={crumbs} onReset={() => { reset(); go('/trips'); }}>{body}</AppShell>;
+  return <AppShell route={'/' + (seg[0] ?? 'trips')} fullRoute={route} go={go} crumbs={crumbs} onReset={() => { reset(); go('/trips'); }}>{body}</AppShell>;
 }
