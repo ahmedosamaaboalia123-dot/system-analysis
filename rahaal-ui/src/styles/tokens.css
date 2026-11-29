@@ -1,0 +1,25 @@
+/* Rahaal design tokens. Single source of truth. Values come from the approved design system HTML (Graphite palette, Almarai).
+   No gold. Amber is used only for warning states. Fixes the old file's 8 stacked :root blocks and 60+ hard-coded hex values. */
+:root {
+  --primary: #344B46; --primary-hover: #253A35; --accent: #63877C;
+  --soft-green: #EDF3EF; --background: #F8F9F8; --border: #DFE6E1; --surface: #FFFFFF;
+  --app-shell: #E4E9E6; --ink: #25392E; --muted: #6C8174;
+  --focus: #93C3AA;
+  --font: 'Almarai', Arial, sans-serif;
+  --header-h: 66px; --sidebar-collapsed-w: 76px; --sidebar-expanded-w: 254px;
+  --radius-control: 9px; --radius-card: 15px; --radius-workspace: 22px; --radius-workspace-mobile: 16px;
+  --h-lg: 48px; --h-md: 42px; --h-sm: 34px; --h-input: 44px;
+  --shadow: 0 12px 38px rgba(24, 62, 43, .07);
+  /* shell chrome */
+  --chrome-bg: var(--app-shell); --chrome-fg: var(--primary); --chrome-muted: #5D716C;
+  --chrome-hover: #D2E1D7; --chrome-selected: #C7DBCF; --header-bg: var(--app-shell);
+  /* semantic alerts (outside brand palette on purpose) */
+  --success-bg: #DCEFE2; --success-border: #A9D4BA; --success-stripe: #27734B;
+  --info-bg: #E1EEF8; --info-border: #B2D0E8; --info-stripe: #3479AC;
+  --warning-bg: #FFF0CF; --warning-border: #F0D298; --warning-stripe: #AF741B;
+  --error-bg: #FBE1E3; --error-border: #EBB0B7; --error-stripe: #C13F50;
+  --red: #C13F50; --amber: #AF741B; --blue: #3479AC; --green: #27734B;
+  /* status chips */
+  --st-green-bg: #D4E9DB; --st-green-fg: #1F4733; --st-amber-bg: #FFF0CF; --st-amber-fg: #7A4E10;
+  --st-blue-bg: #E1EEF8; --st-blue-fg: #25587F; --st-grey-bg: #E8ECE9; --st-grey-fg: #4A5C54; --st-red-bg: #FBE1E3; --st-red-fg: #8E2A37; --st-violet-bg: #ECE6F5; --st-violet-fg: #4D3A7A;
+}
