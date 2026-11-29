@@ -1,5 +1,8 @@
-# رحّال / Rahaal: واجهة نموذجية (Trips + Customers + Bookings)
-Vite + React 18 + TypeScript. `npm install && npm run dev`. البيانات اصطناعية في localStorage (`rahaal-trips-demo-v1`). الاسم في `src/lib/brand.ts`.
-- نظام التصميم: `src/styles/tokens.css` + `src/components/ui` + صفحة `#/design-system`.
-- القواعد: `src/lib/compute.ts` (سياسات demo معلّمة، القرارات المفتوحة في المواصفات لم تُحسم).
-- `store.tsx` يُستبدل بنداءات API. الـ stories في `docs/USER_STORIES.md`.
+# رحّال / Rahaal: واجهة نموذجية (بدون قاعدة بيانات)
+Vite + React 18 + TypeScript. `npm install && npm run dev`. النظام يبدأ فارغاً بدون أي بيانات.
+- `src/modules/*`: كود الموديولات فقط (ما يأخذه مطور الباك إند).
+- `src/shell`: الشريط الجانبي والهيدر. كل الموديولات وأيقوناتها وموديولاتها الفرعية في `src/shell/modules.ts`.
+- `src/icons`: مجموعة الأيقونات في ملف واحد.
+- `src/design-system`: صفحة نظام التصميم (مرجع فقط، منفصلة عن الموديولات). `#/design-system`.
+- `src/test-data`: بيانات الاختبار فقط، تُحمَّل من صفحة نظام التصميم.
+- `src/data/store.tsx` يُستبدل بنداءات API. الـ stories في `docs/USER_STORIES.md`.
