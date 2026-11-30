@@ -1,11 +1,15 @@
-import { AppData, Customer, DisplayStatus, Enrollment, FlightBlock, HotelAgreement, Trip } from '../data/types';
+import { AppData, Customer, DisplayStatus, Enrollment, FlightGroup, HotelAgreement, Trip } from '../data/types';
 export const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
 /* ---- Capacity rules (spec 27.1, 27.2). Demo policy: external counts are shown separately and never added to company seats. ---- */
 export const agreementCapacity = (a: HotelAgreement) => sum(Object.entries(a.rooms).map(([beds, rooms]) => Number(beds) * rooms));
 export const agreementRoomCount = (a: HotelAgreement) => sum(Object.values(a.rooms));
-export const flightSeats = (blocks: FlightBlock[]) => sum(blocks.map((b) => b.seats)); // outbound only, never outbound + return
+export const groupSeats = (g: FlightGroup) => sum(g.legs.map((l) => l.seats));
+export const groupStart = (g: FlightGroup) => g.legs.map((l) => l.outDate).filter(Boolean).sort()[0] ?? '';
+export const groupEnd = (g: FlightGroup) => g.legs.map((l) => l.backDate).filter(Boolean).sort().slice(-1)[0] ?? '';
+export const groupBooked = (d: AppData, g: FlightGroup) => d.enrollments.filter((e) => e.flightId === g.id && e.countsCapacity).length;
+export const flightSeats = (blocks: FlightGroup[]) => sum(blocks.map(groupSeats)); // outbound only, never outbound + return
 export const tripFlights = (d: AppData, t: Trip) => d.flights.filter((f) => t.flightIds.includes(f.id));
 export const tripHotels = (d: AppData, t: Trip) => d.hotels.filter((h) => t.hotelIds.includes(h.id));
 export const tripEnrollments = (d: AppData, containerType: 'trip' | 'group', id: string) => d.enrollments.filter((e) => e.container.type === containerType && e.container.id === id);
@@ -65,14 +69,14 @@ export interface Warning { id: string; text: string; area: string }
 export function dateWarnings(d: AppData, t: Trip): Warning[] {
   const w: Warning[] = []; const fl = tripFlights(d, t); const hs = tripHotels(d, t);
   if (t.startDate && t.endDate && t.endDate < t.startDate) w.push({ id: 'range', area: 'التواريخ', text: 'نهاية الرحلة قبل بدايتها.' });
-  fl.forEach((f) => {
-    if (t.startDate && f.outDate < t.startDate) w.push({ id: 'fo' + f.id, area: 'الطيران', text: `ذهاب «${f.name}» (${f.outDate}) قبل بداية الرحلة (${t.startDate}).` });
-    if (t.endDate && f.backDate > t.endDate) w.push({ id: 'fb' + f.id, area: 'الطيران', text: `عودة «${f.name}» (${f.backDate}) بعد نهاية الرحلة (${t.endDate}).` });
+  fl.forEach((g) => g.legs.forEach((f) => { const nm = g.name;
+    if (t.startDate && f.outDate && f.outDate < t.startDate) w.push({ id: 'fo' + f.id, area: 'الطيران', text: `ذهاب «${nm}» (${f.outDate}) قبل بداية الرحلة (${t.startDate}).` });
+    if (t.endDate && f.backDate && f.backDate > t.endDate) w.push({ id: 'fb' + f.id, area: 'الطيران', text: `عودة «${nm}» (${f.backDate}) بعد نهاية الرحلة (${t.endDate}).` });
     hs.forEach((h) => {
-      if (h.start < f.outDate) w.push({ id: `hs${f.id}${h.id}`, area: 'الفنادق', text: `حجز «${h.name}» يبدأ ${h.start} قبل ذهاب «${f.name}» (${f.outDate}).` });
-      if (h.end > f.backDate) w.push({ id: `he${f.id}${h.id}`, area: 'الفنادق', text: `حجز «${h.name}» ينتهي ${h.end} بعد عودة «${f.name}» (${f.backDate}).` });
+      if (f.outDate && h.start < f.outDate) w.push({ id: `hs${f.id}${h.id}`, area: 'الفنادق', text: `حجز «${h.name}» يبدأ ${h.start} قبل ذهاب «${nm}» (${f.outDate}).` });
+      if (f.backDate && h.end > f.backDate) w.push({ id: `he${f.id}${h.id}`, area: 'الفنادق', text: `حجز «${h.name}» ينتهي ${h.end} بعد عودة «${nm}» (${f.backDate}).` });
     });
-  });
+  }));
   const seen = new Set<string>(); return w.filter((x) => (seen.has(x.id) ? false : (seen.add(x.id), true)));
 }
 
@@ -119,3 +123,8 @@ export function transferCheck(d: AppData, e: Enrollment, to: Target): { ok: bool
   } else if (!d.groups.find((g) => g.id === to.id)) return { ok: false, error: 'المجموعة غير موجودة.', oldPrice, newPrice, diff: 0 };
   return { ok: true, oldPrice, newPrice, diff: newPrice - oldPrice };
 }
+
+/* ---- Flight group phase (flights spec 5: الإعداد / شغالة الآن / منتهية) ---- */
+export const groupPhase = (g: FlightGroup, now = today()): 'الإعداد' | 'شغالة الآن' | 'منتهية' => { const s = groupStart(g), e = groupEnd(g); if (!s || now < s) return 'الإعداد'; if (e && now > e) return 'منتهية'; return 'شغالة الآن'; };
+export const weekday = (iso: string) => (iso ? new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(new Date(iso + 'T12:00:00')) : '');
+export const linkedTrips = (d: AppData, kind: 'flightIds' | 'hotelIds' | 'supervisorIds', id: string) => d.trips.filter((t) => t[kind].includes(id));

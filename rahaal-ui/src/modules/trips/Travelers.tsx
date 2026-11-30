@@ -12,7 +12,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
 import { TextInput } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
-export const emptyCustomer = (): Customer => ({ id: uid('c'), nameAr: '', nameEn: '', phone: '', phone2: '', nationalId: '', passportNo: '', passportExpiry: '', dob: '', gender: '', nationality: '', address: '', visaStatus: '', visaNo: '', docs: { passport: false, photo: false, nid: false, vaccine: false, contract: false }, docFiles: {}, notes: '' });
+export const emptyCustomer = (): Customer => ({ types: ['عمرة'], umrahExtra: '', hajjExtra: '', id: uid('c'), nameAr: '', nameEn: '', phone: '', phone2: '', nationalId: '', passportNo: '', passportExpiry: '', dob: '', gender: '', nationality: '', address: '', visaStatus: '', visaNo: '', docs: { passport: false, photo: false, nid: false, vaccine: false, contract: false }, docFiles: {}, notes: '' });
 type Tab = 'trip' | 'groups' | 'portal';
 export function Travelers({ trip }: { trip: Trip }) {
   const { data, update } = useData(); const toast = useToast(); const [tab, setTab] = useState<Tab>('trip');

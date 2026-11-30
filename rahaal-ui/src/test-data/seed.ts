@@ -3,7 +3,7 @@ import { AppData, Customer, Enrollment, Trip } from '../data/types';
 const iso = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
 const noDocs = { passport: false, photo: false, nid: false, vaccine: false, contract: false };
 const cust = (id: string, nameAr: string, nameEn: string, phone: string, nid: string, extra: Partial<Customer> = {}): Customer => ({
-  id, nameAr, nameEn, phone, phone2: '', nationalId: nid, passportNo: '', passportExpiry: '', dob: '', gender: '', nationality: '', address: '', visaStatus: '', visaNo: '', docs: { ...noDocs }, docFiles: {}, notes: '', ...extra });
+  types: ['عمرة'], umrahExtra: '', hajjExtra: '', id, nameAr, nameEn, phone, phone2: '', nationalId: nid, passportNo: '', passportExpiry: '', dob: '', gender: '', nationality: '', address: '', visaStatus: '', visaNo: '', docs: { ...noDocs }, docFiles: {}, notes: '', ...extra });
 const full = { passportNo: 'A1234567', passportExpiry: '2030-05-01', dob: '1985-03-12', gender: 'ذكر' as const, nationality: 'مصري', address: 'المنوفية', visaStatus: 'مقبولة' as const, visaNo: 'V-100200', docs: { passport: true, photo: true, nid: true, vaccine: true, contract: true } };
 const trip = (id: string, code: string, name: string, kind: Trip['kind'], tier: Trip['tier'], flag: Trip['flag'], s: number, e: number, extra: Partial<Trip> = {}): Trip => ({
   id, code, name, description: '', kind, tier, flag, startDate: s === 0 && e === 0 ? '' : iso(s), endDate: s === 0 && e === 0 ? '' : iso(e), warnDays: 30,
@@ -13,18 +13,25 @@ const enr = (id: string, customerId: string, ct: 'trip' | 'group', cid: string, 
 
 export const seed = (): AppData => ({
   flights: [
-    { id: 'f1', name: 'مصر للطيران MS701 (بلوك A)', outDate: iso(40), outTime: '08:30', outFrom: 'القاهرة CAI', outTo: 'جدة JED', backDate: iso(50), backTime: '22:15', backFrom: 'المدينة MED', backTo: 'القاهرة CAI', seats: 4, backSeats: 4 },
-    { id: 'f2', name: 'الخطوط السعودية SV305 (بلوك B)', outDate: iso(41), outTime: '11:00', outFrom: 'القاهرة CAI', outTo: 'جدة JED', backDate: iso(51), backTime: '14:40', backFrom: 'جدة JED', backTo: 'القاهرة CAI', seats: 3, backSeats: 3 },
-    { id: 'f3', name: 'طيران ناس XY512 (بلوك C)', outDate: iso(-2), outTime: '06:00', outFrom: 'القاهرة CAI', outTo: 'المدينة MED', backDate: iso(8), backTime: '19:30', backFrom: 'جدة JED', backTo: 'القاهرة CAI', seats: 5, backSeats: 5 },
-    { id: 'f4', name: 'مصر للطيران MS709 (بلوك D)', outDate: iso(-60), outTime: '09:10', outFrom: 'القاهرة CAI', outTo: 'جدة JED', backDate: iso(-50), backTime: '17:00', backFrom: 'جدة JED', backTo: 'القاهرة CAI', seats: 6, backSeats: 6 },
+    { id: 'f1', name: 'مجموعة رجب', code: 'FG-001', sold: 1, legs: [
+      { id: 'l1', outDate: iso(40), outTime: '08:30', outFrom: 'CAI القاهرة', outTo: 'JED جدة', outAirline: 'مصر للطيران', backDate: iso(50), backTime: '22:15', backFrom: 'MED المدينة', backTo: 'CAI القاهرة', backAirline: 'مصر للطيران', source: 'حجز مباشر', seats: 4, notes: '' },
+      { id: 'l2', outDate: iso(41), outTime: '11:00', outFrom: 'CAI القاهرة', outTo: 'JED جدة', outAirline: 'مصر للطيران', backDate: iso(51), backTime: '14:40', backFrom: 'JED جدة', backTo: 'CAI القاهرة', backAirline: 'مصر للطيران', source: 'حجز مباشر', seats: 2, notes: '' }] },
+    { id: 'f2', name: 'مجموعة الخطوط السعودية', code: 'FG-002', sold: 0, legs: [{ id: 'l3', outDate: iso(41), outTime: '11:00', outFrom: 'CAI القاهرة', outTo: 'JED جدة', outAirline: 'الخطوط السعودية', backDate: iso(51), backTime: '14:40', backFrom: 'JED جدة', backTo: 'CAI القاهرة', backAirline: 'الخطوط السعودية', source: 'وكيل سفر', seats: 3, notes: '' }] },
+    { id: 'f3', name: 'مجموعة الأسبوع الحالي', code: 'FG-003', sold: 0, legs: [{ id: 'l4', outDate: iso(-2), outTime: '06:00', outFrom: 'CAI القاهرة', outTo: 'MED المدينة', outAirline: 'طيران ناس', backDate: iso(8), backTime: '19:30', backFrom: 'JED جدة', backTo: 'CAI القاهرة', backAirline: 'طيران ناس', source: 'حجز مباشر', seats: 5, notes: '' }] },
+    { id: 'f4', name: 'مجموعة أكتوبر', code: 'FG-004', sold: 0, legs: [{ id: 'l5', outDate: iso(-60), outTime: '09:10', outFrom: 'CAI القاهرة', outTo: 'JED جدة', outAirline: 'مصر للطيران', backDate: iso(-50), backTime: '17:00', backFrom: 'JED جدة', backTo: 'CAI القاهرة', backAirline: 'مصر للطيران', source: 'حجز مباشر', seats: 6, notes: '' }] },
   ],
   hotels: [
-    { id: 'h1', hotel: 'فندق دار التوحيد', city: 'مكة', name: 'اتفاقية دار التوحيد - شتاء', start: iso(40), end: iso(46), contact: 'أ. ياسر - 0555000111', rooms: { 2: 2, 4: 1 } },
-    { id: 'h2', hotel: 'فندق الإيمان', city: 'المدينة', name: 'اتفاقية الإيمان - شتاء', start: iso(46), end: iso(50), contact: 'أ. هاني - 0555000222', rooms: { 3: 1, 4: 1 } },
-    { id: 'h3', hotel: 'فندق أبراج الصفوة', city: 'مكة', name: 'اتفاقية الصفوة - VIP', start: iso(41), end: iso(48), contact: 'أ. سامي - 0555000333', rooms: { 2: 2 } },
-    { id: 'h4', hotel: 'فندق المروة', city: 'المدينة', name: 'اتفاقية المروة', start: iso(-2), end: iso(8), contact: 'أ. وليد - 0555000444', rooms: { 2: 3, 4: 1 } },
+    { id: 'h1', hotel: 'فندق دار التوحيد', city: 'مكة', name: 'اتفاقية دار التوحيد - شتاء', start: iso(40), end: iso(46), contact: 'أ. ياسر - 0555000111', contractImage: '', rooms: { 2: 2, 4: 1 } },
+    { id: 'h2', hotel: 'فندق الإيمان', city: 'المدينة', name: 'اتفاقية الإيمان - شتاء', start: iso(46), end: iso(50), contact: 'أ. هاني - 0555000222', contractImage: '', rooms: { 3: 1, 4: 1 } },
+    { id: 'h3', hotel: 'فندق أبراج الصفوة', city: 'مكة', name: 'اتفاقية الصفوة - VIP', start: iso(41), end: iso(48), contact: 'أ. سامي - 0555000333', contractImage: '', rooms: { 2: 2 } },
+    { id: 'h4', hotel: 'فندق المروة', city: 'المدينة', name: 'اتفاقية المروة', start: iso(-2), end: iso(8), contact: 'أ. وليد - 0555000444', contractImage: '', rooms: { 2: 3, 4: 1 } },
   ],
-  supervisors: [{ id: 's1', name: 'أحمد سعيد', phone: '01011110001' }, { id: 's2', name: 'محمود فتحي', phone: '01011110002' }, { id: 's3', name: 'سارة عادل', phone: '01011110003' }],
+  supervisors: [
+    { id: 's1', code: 'SUP-1001', name: 'أحمد سعيد', phoneEg: '01011110001', phoneSa: '0555010001', regStatus: 'مسجل ومفعل', regDate: iso(-300), notes: '' },
+    { id: 's2', code: 'SUP-1002', name: 'محمود فتحي', phoneEg: '01011110002', phoneSa: '', regStatus: 'مسجل ومفعل', regDate: iso(-200), notes: 'خبرة في رحلات الحج' },
+    { id: 's3', code: 'SUP-1003', name: 'سارة عادل', phoneEg: '01011110003', phoneSa: '0555010003', regStatus: 'مسجل وغير مفعل', regDate: iso(-90), notes: '' },
+    { id: 's4', code: 'SUP-1004', name: 'هشام رمضان', phoneEg: '', phoneSa: '', regStatus: 'غير مسجل', regDate: '', notes: '' },
+  ],
   trips: [
     trip('t1', 'TR-2026-001', 'عمرة رجب', 'عمرة', 'عادية', 'normal', 40, 50, { description: 'برنامج عمرة 10 أيام', flightIds: ['f1', 'f2'], hotelIds: ['h1', 'h2'], supervisorIds: ['s1', 's2'], prices: { adult: 38500, child: 30000, infant: 6000 }, extFlight: 2, extHotel: 1, pickup: 'مسجد الفتح - المنوفية',
       transports: [{ id: 'tr1', region: 'مصر', vehicle: 'أتوبيس', from: 'نقطة التجمع', to: 'مطار القاهرة', date: iso(40), time: '04:30', details: 'أتوبيس 50 مقعد' }],
@@ -61,5 +68,17 @@ export const seed = (): AppData => ({
     { id: 'r2', target: { type: 'trip', id: 't3' }, customerDraft: { nameAr: 'منى سامي فؤاد', phone: '01022223333', nationalId: '29808011234581' }, status: 'جديد' },
     { id: 'r3', target: { type: 'group', id: 'g1' }, customerDraft: { nameAr: 'هبة عادل رشاد', phone: '01099990000', nationalId: '30103011234582', nameEn: 'Heba Adel' }, status: 'جديد' },
   ],
+  finTx: [], messages: [],
+  employees: [
+    { id: 'e1', phone: '01000000001', name: 'موظف اختبار (مدير)', password: 'test1234', position: 'مدير', startTime: '09:00', endTime: '17:00', flexible: false, salary: 10000, payday: 1, hireDate: iso(-400), perms: Object.fromEntries(['trips', 'flights', 'hotels', 'customers', 'supervisors', 'documents', 'employees', 'tasks'].map((k) => [k, true])), taskPolicy: 'يُسند المهام ويتلقاها' },
+    { id: 'e2', phone: '01000000002', name: 'موظف اختبار (تشغيل)', password: 'test1234', position: 'موظف تشغيل', startTime: '10:00', endTime: '18:00', flexible: true, salary: 6000, payday: 5, hireDate: iso(-120), perms: { trips: true, customers: true, documents: true, tasks: true }, taskPolicy: 'يتلقى المهام فقط' },
+  ],
+  attendance: [
+    { id: 'a1', empId: 'e2', date: iso(-1), inAt: '10:05', outAt: '18:00', status: 'منتظم' },
+    { id: 'a2', empId: 'e2', date: iso(-2), inAt: '10:50', outAt: '18:00', status: 'متأخر' },
+    { id: 'a3', empId: 'e2', date: iso(-3), inAt: '', outAt: '', status: 'غياب بدون طلب' },
+  ],
+  penalties: [], bonuses: [], devices: [{ id: 'd1', empId: 'e2', name: 'Chrome - Windows', status: 'انتظار' }], payments: [],
+  tasks: [], taskWarnings: [],
   settlements: [],
 });

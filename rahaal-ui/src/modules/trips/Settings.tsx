@@ -1,7 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { useData, uid } from '../../data/store';
 import { Trip, Transport, ManualEvent, PurchaseItem } from '../../data/types';
-import { prepChecks, tripFlights, tripHotels, agreementCapacity, flightSeats, purchasesTotal, itemTotal, hasPrices } from '../../lib/compute';
+import { prepChecks, tripFlights, tripHotels, agreementCapacity, flightSeats, groupSeats, purchasesTotal, itemTotal, hasPrices } from '../../lib/compute';
 import { toHijri, nightsBetween } from '../../lib/dates';
 import { money } from '../../lib/format';
 import { Button } from '../../components/ui/Button';
@@ -68,7 +68,7 @@ export function SettingsPage({ trip, section, back }: { trip: Trip; section: str
 function Linker({ trip, back, title, kind }: { trip: Trip; back: () => void; title: string; kind: 'flights' | 'hotels' | 'supervisors' }) {
   const { data } = useData(); const set = useTrip(trip); const toast = useToast(); const [pick, setPick] = useState('');
   const key = kind === 'flights' ? 'flightIds' : kind === 'hotels' ? 'hotelIds' : 'supervisorIds'; const ids = trip[key] as string[];
-  const all = kind === 'flights' ? data.flights.map((f) => ({ id: f.id, label: f.name, sub: `${f.outDate} · ${f.seats} مقعد ذهاب` })) : kind === 'hotels' ? data.hotels.map((h) => ({ id: h.id, label: `${h.name} (${h.city})`, sub: `${h.start} ← ${h.end}` })) : data.supervisors.map((x) => ({ id: x.id, label: x.name, sub: x.phone }));
+  const all = kind === 'flights' ? data.flights.map((f) => ({ id: f.id, label: `${f.name} (${f.code})`, sub: `${f.legs.length} رحلة · ${groupSeats(f)} مقعد` })) : kind === 'hotels' ? data.hotels.map((h) => ({ id: h.id, label: `${h.name} (${h.city})`, sub: `${h.start} ← ${h.end}` })) : data.supervisors.map((x) => ({ id: x.id, label: x.name, sub: x.phoneEg || x.phoneSa }));
   const linked = all.filter((a) => ids.includes(a.id)); const avail = all.filter((a) => !ids.includes(a.id));
   const fl = tripFlights(data, trip), ho = tripHotels(data, trip);
   return (<div><Back onBack={back} title={title} />
@@ -92,7 +92,7 @@ function TransportPage({ trip, back, title }: { trip: Trip; back: () => void; ti
 }
 function TimelinePage({ trip, back, title }: { trip: Trip; back: () => void; title: string }) {
   const { data } = useData(); const set = useTrip(trip); const toast = useToast(); const [open, setOpen] = useState(false); const [f, setF] = useState<ManualEvent>({ id: '', title: '', description: '', startDate: '', endDate: '', time: '' }); const [err, setErr] = useState('');
-  const auto = [...(trip.startDate ? [{ d: trip.startDate, t: 'بداية الرحلة', a: true }] : []), ...tripFlights(data, trip).flatMap((x) => [{ d: x.outDate, t: `ذهاب: ${x.name}`, a: true }, { d: x.backDate, t: `عودة: ${x.name}`, a: true }]), ...tripHotels(data, trip).flatMap((h) => [{ d: h.start, t: `دخول ${h.name}`, a: true }, { d: h.end, t: `خروج ${h.name}`, a: true }]), ...(trip.endDate ? [{ d: trip.endDate, t: 'نهاية الرحلة', a: true }] : []), ...trip.events.map((e) => ({ d: e.startDate, t: e.title, a: false, id: e.id }))].sort((a, b) => a.d.localeCompare(b.d));
+  const auto = [...(trip.startDate ? [{ d: trip.startDate, t: 'بداية الرحلة', a: true }] : []), ...tripFlights(data, trip).flatMap((g) => g.legs.flatMap((x) => [{ d: x.outDate, t: `ذهاب: ${g.name}`, a: true }, { d: x.backDate, t: `عودة: ${g.name}`, a: true }])), ...tripHotels(data, trip).flatMap((h) => [{ d: h.start, t: `دخول ${h.name}`, a: true }, { d: h.end, t: `خروج ${h.name}`, a: true }]), ...(trip.endDate ? [{ d: trip.endDate, t: 'نهاية الرحلة', a: true }] : []), ...trip.events.map((e) => ({ d: e.startDate, t: e.title, a: false, id: e.id }))].sort((a, b) => a.d.localeCompare(b.d));
   const save = () => { if (!f.title.trim() || !f.startDate) return setErr('العنوان وتاريخ البداية مطلوبان'); set((t) => ({ ...t, events: [...t.events, { ...f, id: uid('ev') }] })); setOpen(false); setErr(''); toast('تمت إضافة الحدث'); };
   return (<div><Back onBack={back} title={title}><Button onClick={() => setOpen(true)}><Icon name="plus" /> حدث يدوي</Button></Back>
     {auto.length === 0 ? <div className="empty card"><b>لا توجد أحداث</b>اربط طيراناً أو فندقاً أو أضف حدثاً يدوياً.</div> : <ol className="timeline">{auto.map((e, i) => <li key={i}><b>{e.t}</b> <small className="ltr">{e.d}</small> <small className="hijri">{toHijri(e.d)}</small> <Badge tone={e.a ? '' : 'blue'}>{e.a ? 'تلقائي' : 'يدوي'}</Badge>{!e.a && <Button variant="ghost" size="sm" onClick={() => set((t) => ({ ...t, events: t.events.filter((x) => x.id !== (e as { id?: string }).id) }))}>حذف</Button>}</li>)}</ol>}

@@ -2,9 +2,9 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { AppData } from './types';
 import { seed } from '../test-data/seed';
-export const emptyData = (): AppData => ({ flights: [], hotels: [], supervisors: [], trips: [], groups: [], customers: [], enrollments: [], requests: [], settlements: [] });
-const KEY = 'rahaal-ui-v2';
-const load = (): AppData => { try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) as AppData; } catch { /* ignore corrupt storage */ } return emptyData(); };
+export const emptyData = (): AppData => ({ flights: [], hotels: [], supervisors: [], trips: [], groups: [], customers: [], enrollments: [], requests: [], settlements: [], finTx: [], messages: [], employees: [], attendance: [], penalties: [], bonuses: [], devices: [], payments: [], tasks: [], taskWarnings: [] });
+const KEY = 'rahaal-ui-v3';
+const load = (): AppData => { try { const raw = localStorage.getItem(KEY); if (raw) return { ...emptyData(), ...(JSON.parse(raw) as AppData) }; } catch { /* ignore corrupt storage */ } return emptyData(); };
 interface Ctx { data: AppData; update: (fn: (d: AppData) => AppData) => void; reset: () => void; loadTestData: () => void; }
 const C = createContext<Ctx>(null as never);
 export const useData = () => useContext(C);

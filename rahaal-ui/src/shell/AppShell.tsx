@@ -5,7 +5,7 @@ import { BRAND } from '../lib/brand';
 export interface Crumb { label: string; path?: string }
 export { MODULES } from './modules';
 export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { route: string; fullRoute: string; go: (p: string) => void; crumbs: Crumb[]; children: ReactNode; onReset: () => void }) {
-  const [open, setOpen] = useState<string>(''); const [expanded, setExpanded] = useState(false); const [mobile, setMobile] = useState(false);
+  const [open, setOpen] = useState<string>(''); const [expanded, setExpanded] = useState(true); const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false); const [pop, setPop] = useState<'' | 'n' | 'u' | 'q'>('');
   const ws = useRef<HTMLDivElement>(null); const search = useRef<HTMLInputElement>(null);
   useEffect(() => { ws.current?.scrollTo({ top: 0 }); setScrolled(false); }, [route]);
@@ -18,11 +18,11 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
         <div className="sb-top"><button className="icon-btn" aria-label="توسيع أو طي القائمة (Ctrl+B)" aria-expanded={expanded} onClick={() => (window.innerWidth <= 900 ? setMobile(false) : setExpanded(!expanded))}><Icon name="menu" /></button><span className="sb-title">القائمة الرئيسية</span></div>
         <div className="brand"><div className="brand-mark" aria-hidden>{BRAND.mark}</div><div className="brand-text"><div className="brand-name">{BRAND.name}</div><small>{BRAND.tagline}</small></div></div>
         <nav className="nav-group" onClick={() => setOpen('')}><div className="nav-group-title">أقسام النظام</div>
-          {MODULES.map((m) => { const cur = route.startsWith(m.path); const isOpen = expanded && open === m.id; return (
+          {MODULES.map((m) => { const cur = route.startsWith(m.path); const isOpen = expanded; return (
             <div key={m.id} className="nav-section">
-              <button className="nav-item" aria-current={cur ? 'page' : undefined} aria-expanded={expanded ? isOpen : undefined} disabled={!m.ready} title={m.ready ? m.label : m.reason}
-                onClick={(e) => { e.stopPropagation(); if (!m.ready) return; if (expanded) { setOpen(isOpen ? '' : m.id); if (!cur) go(m.path); } else nav(m.path); }}>
-                <Icon name={m.icon} /><span className="nav-label">{m.label}</span>{!m.ready && <span className="nav-soon">غير متاح</span>}{m.ready && <span className="nav-chevron"><Icon name="chevron" size={14} /></span>}<span className="tip">{m.label}</span></button>
+              <button className="nav-item" aria-current={cur ? 'page' : undefined} aria-expanded={expanded ? isOpen : undefined} title={m.label}
+                onClick={(e) => { e.stopPropagation(); nav(m.path); }}>
+                <Icon name={m.icon} /><span className="nav-label">{m.label}</span><span className="tip">{m.label}</span></button>
               {isOpen && <div className="nav-sub">{m.children.map((c) => (<button key={c.label} className="nav-item" aria-current={fullRoute === c.path ? 'page' : undefined} onClick={(e) => { e.stopPropagation(); nav(c.path); }}><span className="nav-label">{c.label}</span></button>))}</div>}
             </div>); })}
         </nav>
@@ -43,7 +43,7 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
         </div>
         <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
           <button className="icon-btn" aria-label="الحساب" onClick={() => setPop(pop === 'u' ? '' : 'u')}><Icon name="user" /></button>
-          {pop === 'u' && <div className="pop"><b>موظف الرحلات</b><p style={{ margin: '6px 0', color: 'var(--muted)' }}>مستخدم النظام.</p><button className="row" onClick={() => { setPop(''); onReset(); }}>مسح كل البيانات</button></div>}
+          {pop === 'u' && <div className="pop"><b>موظف الرحلات</b><p style={{ margin: '6px 0', color: 'var(--muted)' }}>مستخدم النظام.</p><button className="row" onClick={() => { setPop(''); go('/design-system'); }}>نظام التصميم</button><button className="row" onClick={() => { setPop(''); onReset(); }}>مسح كل البيانات</button></div>}
         </div>
         </div>
       </header>
