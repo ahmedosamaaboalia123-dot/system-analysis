@@ -79,6 +79,12 @@ export const seed = (): AppData => ({
     { id: 'a3', empId: 'e2', date: iso(-3), inAt: '', outAt: '', status: 'غياب بدون طلب' },
   ],
   penalties: [], bonuses: [], devices: [{ id: 'd1', empId: 'e2', name: 'Chrome - Windows', status: 'انتظار' }], payments: [],
-  tasks: [], taskWarnings: [],
+  tasks: [
+    { id: 't1', code: 'TSK-001', title: 'مراجعة مستندات مسافري الرحلة', desc: 'راجع الجوازات والصور لكل المسافرين.', kind: 'جماعية', priority: 'عالية', creatorId: 'e1', assignerId: 'e1', assigneeIds: ['e2'], start: iso(-3), due: iso(5), link: { type: 'عام', id: '' }, status: 'قيد التنفيذ', accepted: ['e2'], rejections: [], createdAt: iso(-3), log: [{ id: 'l1', at: iso(-3), by: 'موظف اختبار (مدير)', text: 'تم إرسال المهمة' }],
+      steps: [{ id: 's1', name: 'مراجعة الجوازات', desc: '', kind: 'مشتركة', ownerId: '', altId: '', weight: 50, needProof: false, done: true, doneBy: 'e2', doneAt: iso(-1), comment: '' }, { id: 's2', name: 'مراجعة الصور', desc: '', kind: 'مخصصة', ownerId: 'e2', altId: '', weight: 50, needProof: true, done: false, doneBy: '', doneAt: '', comment: '' }] },
+    { id: 't2', code: 'TSK-002', title: 'متابعة حجز متأخر', desc: '', kind: 'فردية', priority: 'عادية', creatorId: 'e1', assignerId: 'e1', assigneeIds: ['e2'], start: iso(-10), due: iso(-2), link: { type: 'عام', id: '' }, status: 'قيد التنفيذ', accepted: ['e2'], rejections: [], createdAt: iso(-10), log: [],
+      steps: [{ id: 's3', name: 'الاتصال بالفندق', desc: '', kind: 'مشتركة', ownerId: '', altId: '', weight: 100, needProof: false, done: false, doneBy: '', doneAt: '', comment: '' }] },
+  ],
+  taskWarnings: [],
   settlements: [],
 });
