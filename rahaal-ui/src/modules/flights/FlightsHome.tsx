@@ -31,7 +31,7 @@ export function FlightsHome({ go }: { go: (p: string) => void }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b style={{ fontSize: 16 }}>{g.name}</b><Badge tone={groupPhase(g) === 'شغالة الآن' ? 'green' : groupPhase(g) === 'منتهية' ? '' : 'amber'}>{groupPhase(g)}</Badge></div>
         <span className="ltr" style={{ color: 'var(--muted)' }}>{g.code}</span>
         <div className="kv"><span>عدد الرحلات</span><b>{g.legs.length}</b><span>السعة الإجمالية</span><b>{tot}</b>
-          {g.legs.map((l, i) => <><span>الرحلة {i + 1}</span><b>{l.seats} مقعد</b></>)}
+          {g.legs.map((l, i) => [<span key={'a'+l.id}>الرحلة {i + 1}</span>,<b key={'b'+l.id}>{l.seats} مقعد</b>])}
           <span>إجمالي المحجوز</span><b>{b}</b><span>إجمالي المتبقي</span><b>{tot - b}</b><span>بداية المجموعة</span><b>{groupStart(g) || '—'}</b><span>نهاية المجموعة</span><b>{groupEnd(g) || '—'}</b></div>
         <Button variant="soft" onClick={() => go('/flights/' + g.id)}>تفاصيل المجموعة</Button></div>); })}</div>}
     {create && <Modal title="إنشاء مجموعة طيران" confirmLabel="إنشاء" onConfirm={save} onClose={() => setCreate(false)}><div className="form-grid"><TextInput id="gn" label="الاسم" required value={name} onChange={(v) => { setName(v); setErr({}); }} error={err.n} /><TextInput id="gc" label="كود المجموعة" required ltr value={code} onChange={(v) => { setCode(v); setErr({}); }} error={err.c} /></div></Modal>}
