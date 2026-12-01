@@ -27,7 +27,7 @@ export function CustomerProfile({ c, go }: { c: Customer; go: (p: string) => voi
   const comp = completeness(c);
   const soon = enr.map((e) => data.trips.find((t) => e.container.type === 'trip' && t.id === e.container.id)).filter((t): t is NonNullable<typeof t> => !!t && t.flag === 'normal' && !!t.startDate && t.startDate >= today() && Math.ceil((new Date(t.startDate).getTime() - new Date(today()).getTime()) / 864e5) <= t.warnDays);
   const msgs = data.messages.filter((m) => m.customerId === c.id).sort((a, b) => b.at.localeCompare(a.at));
-  const send = () => { if (!msg.trim()) return; update((d) => ({ ...d, messages: [...d.messages, { id: uid('m'), customerId: c.id, text: msg.trim(), at: new Date().toISOString() }] })); setMsg(''); toast(`تم تحويل الرسالة إلى واتساب ${c.phone} (محاكاة في التصميم)`); };
+  const send = () => { if (!msg.trim()) return; update((d) => ({ ...d, messages: [...d.messages, { id: uid('m'), customerId: c.id, text: msg.trim(), at: new Date().toISOString() }] })); setMsg(''); toast('تم إرسال الرسالة'); };
   return (<div>
     <div className="page-head"><Button variant="ghost" onClick={() => go('/customers')}>‹ كل العملاء</Button><div className="grow"><h1>{c.nameAr} {c.types.map((t) => <Badge key={t} tone="blue">{t}</Badge>)}</h1></div></div>
     <div className="profile">

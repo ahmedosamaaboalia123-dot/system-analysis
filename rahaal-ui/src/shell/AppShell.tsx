@@ -39,8 +39,8 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
           {pop === 'q' && <div className="pop"><b>إنشاء سريع</b><button className="row" onClick={() => { setPop(''); go('/trips?new=1'); }}>رحلة جديدة</button><button className="row" onClick={() => { setPop(''); go('/trips?new=trial'); }}>رحلة تجريبية</button></div>}
         </div>
         <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
-          <button className="icon-btn" aria-label="الإشعارات" onClick={() => setPop(pop === 'n' ? '' : 'n')}><Icon name="bell" /><span className="dot" /></button>
-          {pop === 'n' && <div className="pop"><b>الإشعارات</b><p style={{ margin: '6px 0', color: 'var(--muted)' }}>لا توجد إشعارات</p><button className="row" onClick={() => { setPop(''); go('/trips'); }}>تحذيرات الرحلات تظهر داخل لوحة متابعة كل رحلة</button></div>}
+          <button className="icon-btn" aria-label="الإشعارات" onClick={() => setPop(pop === 'n' ? '' : 'n')}><Icon name="bell" /></button>
+          {pop === 'n' && <div className="pop"><b>الإشعارات</b><p style={{ margin: '6px 0', color: 'var(--muted)' }}>لا توجد إشعارات</p></div>}
         </div>
         <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
           <button className="icon-btn" aria-label="الحساب" onClick={() => setPop(pop === 'u' ? '' : 'u')}><Icon name="user" /></button>
