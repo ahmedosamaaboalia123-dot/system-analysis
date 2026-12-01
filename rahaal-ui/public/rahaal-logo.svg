@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="رحّال">
+  <rect width="64" height="64" rx="18" fill="#344B46"/>
+  <path d="M40.5 13.5a17 17 0 1 0 7.2 26.9A14 14 0 0 1 40.5 13.5Z" fill="#FFFFFF"/>
+  <circle cx="45.5" cy="17.5" r="3" fill="#93C3AA"/>
+  <path d="M10 52c9-9 17 3 26-4s12-6 18-11" fill="none" stroke="#93C3AA" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 6.5"/>
+</svg>
