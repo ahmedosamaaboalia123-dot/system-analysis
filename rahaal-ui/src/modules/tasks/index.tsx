@@ -12,7 +12,7 @@ import { Tabs } from '../../components/ui/Tabs';
 import { DatePicker } from '../../components/ui/DatePicker';
 import { TextInput, TextArea } from '../../components/ui/Field';
 import { Icon } from '../../components/ui/Icon';
-import { useToast } from '../../components/ui/Toast';
+import { useToast, useAsk } from '../../components/ui/Toast';
 export const crumbs = (seg: string[], data: AppData) => seg[1] ? [{ label: 'إدارة المهام', path: '/tasks' }, { label: data.tasks.find((t) => t.id === seg[1])?.code ?? 'غير موجودة' }] : [{ label: 'إدارة المهام' }];
 const PRI = ['منخفضة', 'عادية', 'عالية', 'عاجلة'] as const;
 const stTone = (s: TaskStatus) => (s === 'مكتملة' ? 'green' : s === 'بانتظار الاعتماد' ? 'blue' : s === 'قيد التنفيذ' ? 'amber' : '');
@@ -22,7 +22,7 @@ const equal = (n: number) => { const b = Math.floor(100 / n); return Array.from(
 const newStep = (): TaskStep => ({ id: uid('st'), name: '', desc: '', kind: 'مشتركة', ownerId: '', altId: '', weight: 0, needProof: false, done: false, doneBy: '', doneAt: '', comment: '' });
 const blank = (me: string): Task => ({ id: uid('t'), code: '', title: '', desc: '', kind: 'فردية', priority: 'عادية', creatorId: me, assignerId: me, assigneeIds: [], start: '', due: '', link: { type: 'عام', id: '' }, status: 'مسودة', steps: [{ ...newStep(), weight: 100 }], log: [], rejections: [], accepted: [], createdAt: today() });
 export default function Tasks({ seg, params, go }: PageProps) {
-  const { data, update } = useData(); const toast = useToast();
+  const { data, update } = useData(); const toast = useToast(); const askIn = useAsk();
   const [me, setMe] = useState(() => localStorage.getItem('rahaal-acting') || data.employees[0]?.id || '');
   const emp = (id: string) => data.employees.find((e) => e.id === id)?.name ?? '—';
   const [form, setForm] = useState<Task | null>(null); const [err, setErr] = useState<string[]>([]);
@@ -71,10 +71,11 @@ export default function Tasks({ seg, params, go }: PageProps) {
   if (seg[1]) { const t = data.tasks.find((x) => x.id === seg[1]); if (!t) return <div className="empty card"><b>المهمة غير موجودة</b></div>;
     const p = progress(t); const mineAssignee = t.assigneeIds.includes(me); const isAssigner = t.assignerId === me; const warns = data.taskWarnings.filter((w) => w.taskId === t.id);
     const canDo = (s: TaskStep) => !s.done && t.status === 'قيد التنفيذ' && (s.kind === 'مشتركة' ? mineAssignee : s.ownerId === me || s.altId === me);
-    const doStep = (s: TaskStep) => { let comment = ''; if (s.needProof) { comment = window.prompt('هذه الخطوة تتطلب تعليقًا أو إثباتًا. اكتب التعليق:') ?? ''; if (!comment.trim()) { toast('لا يمكن إنجاز الخطوة بدون تعليق.'); return; } }
+    const finishStep = (s: TaskStep, comment: string) => {
       const steps = t.steps.map((x) => x.id === s.id ? { ...x, done: true, doneBy: me, doneAt: new Date().toLocaleString('ar-EG'), comment } : x); const all = steps.every((x) => x.done); put({ ...t, steps, status: all ? 'بانتظار الاعتماد' : t.status, log: log(t, 'إنجاز خطوة: ' + s.name) }); toast(all ? 'اكتملت الخطوات، والمهمة بانتظار الاعتماد.' : 'تم إنجاز الخطوة'); };
+    const doStep = (s: TaskStep) => { if (!s.needProof) { finishStep(s, ''); return; } askIn({ title: 'إنجاز الخطوة', label: 'هذه الخطوة تتطلب تعليقًا أو إثباتًا. اكتب التعليق', confirmLabel: 'إنجاز' }, (c) => { if (!c.trim()) { toast('لا يمكن إنجاز الخطوة بدون تعليق.', true); return; } finishStep(s, c.trim()); }); };
     const accept = () => { const acc = [...t.accepted, me]; const all = t.assigneeIds.every((x) => acc.includes(x)); put({ ...t, accepted: acc, status: all ? 'قيد التنفيذ' : t.status, log: log(t, 'قبول المهمة') }); toast('تم قبول المهمة'); };
-    const reassign = () => { const to = window.prompt('رقم الموظف الجديد (اكتب اسمه بالكامل كما في القائمة):'); const n = data.employees.find((e) => e.name === to); if (!n) { toast('لم يُعثر على الموظف'); return; } put({ ...t, assigneeIds: [n.id], accepted: [], rejections: t.rejections, status: 'بانتظار القبول', log: log(t, 'إعادة إسناد إلى ' + n.name) }); toast('تمت إعادة الإسناد'); };
+    const reassign = () => askIn({ title: 'إعادة إسناد المهمة', label: 'اسم الموظف الجديد (كما هو في القائمة)', confirmLabel: 'إعادة الإسناد' }, (to) => { const n = data.employees.find((e) => e.name === to.trim()); if (!n) { toast('لم يُعثر على موظف بهذا الاسم', true); return; } put({ ...t, assigneeIds: [n.id], accepted: [], rejections: t.rejections, status: 'بانتظار القبول', log: log(t, 'إعادة إسناد إلى ' + n.name) }); toast('تمت إعادة الإسناد'); });
     return (<div><div className="page-head"><Button variant="ghost" onClick={() => go('/tasks')}>‹ كل المهام</Button><div className="grow"><h1>{t.title} <Badge tone={stTone(t.status)}>{t.status}</Badge>{isLate(t) && <Badge tone="red">متأخرة</Badge>}</h1><p className="ltr">{t.code}</p></div>{actor}</div>
       {isLate(t) && <Alert kind="warning">تجاوزت المهمة الموعد المحدد.</Alert>}
       {t.rejections.length > 0 && <Alert kind="warning">رُفضت من: {t.rejections.map((r) => emp(r.empId) + ' (' + r.reason + ')').join('، ')}. يمكن للمُسنِد إعادة الإسناد.</Alert>}
