@@ -11,11 +11,11 @@ import { Alert } from '../../components/ui/Alert';
 import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
 import { TextInput } from '../../components/ui/Field';
-import { useToast } from '../../components/ui/Toast';
+import { useToast, useConfirm } from '../../components/ui/Toast';
 export const emptyCustomer = (): Customer => ({ types: ['عمرة'], umrahExtra: '', hajjExtra: '', id: uid('c'), nameAr: '', nameEn: '', phone: '', phone2: '', nationalId: '', passportNo: '', passportExpiry: '', dob: '', gender: '', nationality: '', address: '', visaStatus: '', visaNo: '', docs: { passport: false, photo: false, nid: false, vaccine: false, contract: false }, docFiles: {}, notes: '' });
 type Tab = 'trip' | 'groups' | 'portal';
 export function Travelers({ trip }: { trip: Trip }) {
-  const { data, update } = useData(); const toast = useToast(); const [tab, setTab] = useState<Tab>('trip');
+  const { data, update } = useData(); const toast = useToast(); const confirm = useConfirm(); const [tab, setTab] = useState<Tab>('trip');
   const [reg, setReg] = useState(false); const [xfer, setXfer] = useState<Enrollment | null>(null); const [det, setDet] = useState<Enrollment | null>(null);
   const rows = tripEnrollments(data, 'trip', trip.id); const cust = (e: Enrollment) => data.customers.find((c) => c.id === e.customerId)!;
   const cols: Column<Enrollment>[] = [
@@ -33,7 +33,7 @@ export function Travelers({ trip }: { trip: Trip }) {
     {tab === 'trip' && <>{trip.flag === 'cancelled' && <Alert kind="warning">الرحلة ملغية؛ التسجيل الجديد موقوف.</Alert>}
       <div className="toolbar"><Button disabled={trip.flag === 'cancelled'} onClick={() => setReg(true)}>تسجيل مسافر</Button></div>
       <DataTable rows={rows} columns={cols} rowKey={(e) => e.id} selectable exportName={`travelers-${trip.code}`} emptyTitle="لا يوجد مسافرون" emptyHint="سجّل أول مسافر في هذه الرحلة."
-        bulk={(sel, clear) => <Button size="sm" variant="danger" onClick={() => { update((d) => ({ ...d, enrollments: d.enrollments.filter((e) => !sel.some((s) => s.id === e.id)) })); clear(); toast('تم حذف التسجيل المحدد (العملاء يبقون في النظام)'); }}>حذف التسجيل</Button>} /></>}
+        bulk={(sel, clear) => <Button size="sm" variant="danger" onClick={() => confirm({ title: 'حذف التسجيل', text: `سيتم حذف تسجيل ${sel.length} مسافر من الرحلة. العملاء يبقون في النظام.`, label: 'حذف' }, () => { update((d) => ({ ...d, enrollments: d.enrollments.filter((e) => !sel.some((s) => s.id === e.id)) })); clear(); toast('تم حذف التسجيل المحدد'); })}>حذف التسجيل</Button>} /></>}
     {tab === 'groups' && <div className="stack">{data.groups.map((g) => { const m = tripEnrollments(data, 'group', g.id); return <div key={g.id} className="card"><b>{g.name}</b> <small className="ltr">{g.code}</small> · {m.length} شخص<div>{m.map((e) => <Badge key={e.id} tone="">{cust(e)?.nameAr ?? ''}</Badge>)}</div>{m.map((e) => <Button key={e.id} size="sm" variant="soft" onClick={() => setXfer(e)}>نقل {cust(e)?.nameAr} لهذه الرحلة</Button>)}</div>; })}{data.groups.length === 0 && <div className="empty card"><b>لا توجد مجموعات</b></div>}</div>}
     {tab === 'portal' && <div className="stack">{groupsReq.length === 0 && <div className="empty card"><b>لا توجد طلبات</b></div>}{groupsReq.map((r) => <div className="card req" key={r.id}><b>{r.customerDraft.nameAr}</b> <span className="ltr">{r.customerDraft.phone}</span> <Badge>{r.status}</Badge>
       {r.status === 'جديد' && <span className="row-actions"><Button size="sm" onClick={() => { update((d) => { const c = { ...emptyCustomer(), ...r.customerDraft, id: uid('c') } as Customer; return { ...d, customers: [...d.customers, c], requests: d.requests.map((x) => x.id === r.id ? { ...x, status: 'معتمد' } : x), enrollments: [...d.enrollments, mkEnrollment(c.id, trip, 'بالغ', true)] }; }); toast('تم اعتماد الطلب وتسجيل المسافر'); }}>اعتماد</Button><Button size="sm" variant="danger" onClick={() => { update((d) => ({ ...d, requests: d.requests.map((x) => x.id === r.id ? { ...x, status: 'مرفوض', reason: 'مرفوض من الموظف' } : x) })); toast('تم رفض الطلب'); }}>رفض</Button></span>}</div>)}</div>}
