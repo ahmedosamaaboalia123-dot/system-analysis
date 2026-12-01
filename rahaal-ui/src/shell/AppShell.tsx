@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons/Icon';
 import { MODULES } from './modules';
 import { BRAND } from '../lib/brand';
+import { Logo } from '../components/Logo';
 export interface Crumb { label: string; path?: string }
 export { MODULES } from './modules';
 export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { route: string; fullRoute: string; go: (p: string) => void; crumbs: Crumb[]; children: ReactNode; onReset: () => void }) {
@@ -16,7 +17,7 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
     <div className={`shell ${expanded ? '' : 'collapsed'}`}>
       <aside className={`sidebar ${mobile ? 'open' : ''}`} aria-label="القائمة الرئيسية">
         <div className="sb-top"><button className="icon-btn" aria-label="توسيع أو طي القائمة (Ctrl+B)" aria-expanded={expanded} onClick={() => (window.innerWidth <= 900 ? setMobile(false) : setExpanded(!expanded))}><Icon name="menu" /></button><span className="sb-title">القائمة الرئيسية</span></div>
-        <div className="brand"><div className="brand-mark" aria-hidden>{BRAND.mark}</div><div className="brand-text"><div className="brand-name">{BRAND.name}</div><small>{BRAND.tagline}</small></div></div>
+        <div className="brand"><div className="brand-mark" aria-hidden><Logo size={40} /></div><div className="brand-text"><div className="brand-name">{BRAND.name}</div><small>{BRAND.tagline}</small></div></div>
         <nav className="nav-group" onClick={() => setOpen('')}><div className="nav-group-title">أقسام النظام</div>
           {MODULES.map((m) => { const cur = route.startsWith(m.path); const isOpen = expanded; return (
             <div key={m.id} className="nav-section">
