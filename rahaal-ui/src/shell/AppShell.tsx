@@ -6,7 +6,7 @@ import { Logo } from '../components/Logo';
 export interface Crumb { label: string; path?: string }
 export { MODULES } from './modules';
 export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { route: string; fullRoute: string; go: (p: string) => void; crumbs: Crumb[]; children: ReactNode; onReset: () => void }) {
-  const [openIds, setOpenIds] = useState<string[]>([]); const toggleSub = (id: string) => setOpenIds((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id])); const [expanded, setExpanded] = useState(true); const [mobile, setMobile] = useState(false);
+   const [expanded, setExpanded] = useState(true); const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false); const [pop, setPop] = useState<'' | 'n' | 'u' | 'q'>('');
   const ws = useRef<HTMLDivElement>(null); const search = useRef<HTMLInputElement>(null);
   useEffect(() => { ws.current?.scrollTo({ top: 0 }); setScrolled(false); }, [route]);
@@ -20,15 +20,11 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
         <div className="sb-top"><button className="icon-btn" aria-label="توسيع أو طي القائمة (Ctrl+B)" aria-expanded={expanded} onClick={() => (window.innerWidth <= 900 ? setMobile(false) : setExpanded(!expanded))}><Icon name="menu" /></button><span className="sb-title">القائمة الرئيسية</span></div>
         <div className="brand"><div className="brand-mark" aria-hidden><Logo size={40} /></div><div className="brand-text"><div className="brand-name">{BRAND.name}</div><small>{BRAND.tagline}</small></div></div>
         <nav className="nav-group"><div className="nav-group-title">أقسام النظام</div>
-          {MODULES.map((m) => { const cur = route.startsWith(m.path); const hasSub = m.children.length > 0; const isOpen = expanded && hasSub && openIds.includes(m.id); return (
+          {MODULES.map((m) => { const cur = route.startsWith(m.path); return (
             <div key={m.id} className="nav-section">
-              <div className="nav-row">
-                <button className="nav-item" aria-current={cur ? 'page' : undefined} title={m.label}
-                  onClick={(e) => { e.stopPropagation(); nav(m.path); }}>
-                  <Icon name={m.icon} /><span className="nav-label">{m.label}</span><span className="tip">{m.label}</span></button>
-                {hasSub && <button className="nav-toggle" aria-label={(isOpen ? 'طي ' : 'توسيع ') + m.label} aria-expanded={isOpen} onClick={(e) => { e.stopPropagation(); toggleSub(m.id); }}><span className="nav-chevron"><Icon name="chevron" size={16} /></span></button>}
-              </div>
-              {isOpen && <div className="nav-sub">{m.children.map((c) => (<button key={c.label} className="nav-item" aria-current={fullRoute === c.path ? 'page' : undefined} onClick={(e) => { e.stopPropagation(); nav(c.path); }}><span className="nav-label">{c.label}</span></button>))}</div>}
+              <button className="nav-item" aria-current={cur ? 'page' : undefined} title={m.label}
+                onClick={(e) => { e.stopPropagation(); nav(m.path); }}>
+                <Icon name={m.icon} /><span className="nav-label">{m.label}</span><span className="tip">{m.label}</span></button>
             </div>); })}
         </nav>
       </aside>

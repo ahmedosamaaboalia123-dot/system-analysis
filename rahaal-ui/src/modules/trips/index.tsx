@@ -10,5 +10,5 @@ export const crumbs = (seg: string[], data: AppData) => {
 };
 export default function Trips({ seg, params, go }: PageProps) {
   if (seg[1]) return <TripDetails id={seg[1]} tab={seg[2] ?? 'settings'} section={seg[3] ?? ''} go={go} />;
-  return <TripsHome go={go} query={params.get('q') ?? ''} openNew={(params.get('new') as '1' | 'trial') ?? ''} />;
+  return <TripsHome go={go} query={params.get('q') ?? ''} openNew={(params.get('new') as '1' | 'trial') ?? ''} view={(['trial', 'dashboard'].includes(params.get('view') ?? '') ? params.get('view') : 'all') as 'all' | 'trial' | 'dashboard'} />;
 }
