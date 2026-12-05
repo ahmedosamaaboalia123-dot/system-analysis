@@ -3,15 +3,15 @@
 :root {
   --primary: #344B46; --primary-hover: #253A35; --accent: #63877C;
   --soft-green: #EDF3EF; --background: #F8F9F8; --border: #DFE6E1; --surface: #FFFFFF;
-  --app-shell: #E4E9E6; --ink: #25392E; --muted: #6C8174;
+  --app-shell: #E4E9E6; --ink: #1F3329; --muted: #55665C;
   --focus: #93C3AA;
-  --font: 'Almarai', Arial, sans-serif;
-  --header-h: 66px; --sidebar-collapsed-w: 76px; --sidebar-expanded-w: 254px;
+  --font: 'IBM Plex Sans Arabic', 'Almarai', Arial, sans-serif;
+  --header-h: 62px; --sidebar-collapsed-w: 72px; --sidebar-expanded-w: 240px;
   --radius-control: 9px; --radius-card: 15px; --radius-workspace: 22px; --radius-workspace-mobile: 16px;
   --h-lg: 48px; --h-md: 42px; --h-sm: 34px; --h-input: 44px;
   --shadow: 0 12px 38px rgba(24, 62, 43, .07);
   /* shell chrome */
-  --chrome-bg: var(--app-shell); --chrome-fg: var(--primary); --chrome-muted: #5D716C;
+  --chrome-bg: var(--app-shell); --chrome-fg: var(--primary); --chrome-muted: #4E6157;
   --chrome-hover: #D2E1D7; --chrome-selected: #C7DBCF; --header-bg: var(--app-shell);
   /* semantic alerts (outside brand palette on purpose) */
   --success-bg: #DCEFE2; --success-border: #A9D4BA; --success-stripe: #27734B;

@@ -18,7 +18,7 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
       {mobile && <div className="sb-backdrop" onClick={() => setMobile(false)} />}
       <aside className={`sidebar ${mobile ? 'open' : ''}`} aria-label="القائمة الرئيسية">
         <div className="sb-top"><button className="icon-btn" aria-label="توسيع أو طي القائمة (Ctrl+B)" aria-expanded={expanded} onClick={() => (window.innerWidth <= 900 ? setMobile(false) : setExpanded(!expanded))}><Icon name="menu" /></button><span className="sb-title">القائمة الرئيسية</span></div>
-        <div className="brand"><div className="brand-mark" aria-hidden><Logo size={40} /></div><div className="brand-text"><div className="brand-name">{BRAND.name}</div><small>{BRAND.tagline}</small></div></div>
+        <div className="brand"><div className="brand-mark" aria-hidden><Logo size={30} /></div><div className="brand-text"><div className="brand-name">{BRAND.name}</div><small>{BRAND.tagline}</small></div></div>
         <nav className="nav-group"><div className="nav-group-title">أقسام النظام</div>
           {MODULES.map((m) => { const cur = route.startsWith(m.path); return (
             <div key={m.id} className="nav-section">
@@ -31,6 +31,7 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
       <header className="header">
         <div className="hleft">
         <button className="icon-btn mobile-only" style={{ display: window.innerWidth <= 900 ? 'grid' : 'none' }} aria-label="فتح القائمة" onClick={() => setMobile(true)}><Icon name="menu" /></button>
+        <span className="hbrand" aria-hidden><Logo size={26} /></span>
         <div className="crumb" aria-label="مسار الصفحة">{crumbs.map((c, i) => (<span key={i} style={{ display: 'flex', gap: 6 }}>{i > 0 && <span>/</span>}{c.path && i < crumbs.length - 1 ? <button onClick={() => go(c.path!)}>{c.label}</button> : <span>{c.label}</span>}</span>))}</div>
         </div>
         <div className="hsearch"><input ref={search} aria-label="بحث سريع" placeholder="بحث سريع عن رحلة..." onKeyDown={(e) => { if (e.key === 'Enter') { go('/trips?q=' + encodeURIComponent((e.target as HTMLInputElement).value)); } }} /><Icon name="search" /><kbd>Ctrl+K</kbd></div>
