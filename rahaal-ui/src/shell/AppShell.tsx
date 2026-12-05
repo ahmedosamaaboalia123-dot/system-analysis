@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons/Icon';
 import { MODULES } from './modules';
 import { BRAND } from '../lib/brand';
+import { isDemo } from '../data/store';
 import { Logo } from '../components/Logo';
 export interface Crumb { label: string; path?: string }
 export { MODULES } from './modules';
@@ -49,7 +50,7 @@ export function AppShell({ route, fullRoute, go, crumbs, children, onReset }: { 
         </div>
         </div>
       </header>
-      <main className={`workspace ${scrolled ? 'scrolled' : ''}`} ref={ws} onScroll={(e) => setScrolled((e.target as HTMLElement).scrollTop > 2)}><div className="content">{children}</div></main>
+      <main className={`workspace ${scrolled ? 'scrolled' : ''}`} ref={ws} onScroll={(e) => setScrolled((e.target as HTMLElement).scrollTop > 2)}><div className="content">{isDemo() && <div className="demo-bar" role="status"><span>بيانات تجريبية للعرض والتجربة فقط — ليست بيانات تشغيلية حقيقية، وتُمسح من هنا أو من قائمة الحساب.</span><button className="btn sm ghost" onClick={onReset}>مسح البيانات</button></div>}{children}</div></main>
     </div>
   );
 }
