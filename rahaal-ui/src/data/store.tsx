@@ -8,8 +8,16 @@ const KEY = 'rahaal-ui-v3';
 const DEMO = 'rahaal-ui-demo';
 export const isDemo = () => { try { return localStorage.getItem(DEMO) === '1'; } catch { return false; } };
 /** First visit in a browser gets the demo data so the screens can be tried out; after a reset the app stays empty. */
-const load = (): AppData => { try { const raw = localStorage.getItem(KEY); if (raw) return { ...emptyData(), ...(JSON.parse(raw) as AppData) }; } catch { /* ignore corrupt storage */ }
-  try { localStorage.setItem(DEMO, '1'); } catch { /* ignore */ } return seed(); };
+const demoFlag = () => { try { return localStorage.getItem(DEMO); } catch { return null; } };
+const isEmpty = (d: AppData) => Object.values(d).every((v) => !Array.isArray(v) || v.length === 0);
+/** Shows the demo data from src/test-data while the store is empty, so the screens can be tried out. After "مسح البيانات" (flag '0') the app stays empty. */
+const load = (): AppData => {
+  let stored: AppData | null = null;
+  try { const raw = localStorage.getItem(KEY); if (raw) stored = { ...emptyData(), ...(JSON.parse(raw) as AppData) }; } catch { /* ignore corrupt storage */ }
+  if (stored && !isEmpty(stored)) return stored;
+  if (demoFlag() === '0') return stored ?? emptyData();
+  try { localStorage.setItem(DEMO, '1'); } catch { /* ignore */ } return seed();
+};
 interface Ctx { data: AppData; update: (fn: (d: AppData) => AppData) => void; reset: () => void; loadTestData: () => void; }
 const C = createContext<Ctx>(null as never);
 export const useData = () => useContext(C);
